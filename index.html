@@ -1133,8 +1133,9 @@
       /* Refresh tetap di halaman terakhir: alamat (#hutang/yekti) didahulukan,
          lalu tab terakhir yang tersimpan. */
       var saved='beranda';
+      if(/[#&]data=/.test(String(location.hash||''))){ saved='hutang'; }
       var hm=String(location.hash||'').match(/^#([a-z]+)(?:\/([a-z0-9\-_]+))?/i);
-      if(hm && document.getElementById('tab-'+hm[1])){
+      if(saved!=='hutang' && hm && document.getElementById('tab-'+hm[1])){
         saved=hm[1];
         if(saved==='hutang' && hm[2]){ activeDebtTab=hm[2]; try{ localStorage.setItem(LS_DEBT_TAB, hm[2]); }catch(e){} }
       } else {
@@ -1173,6 +1174,17 @@
     document.getElementById('pinInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); onPinSubmit(); } });
     document.getElementById('pinInput').addEventListener('input', function(){
       this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);
+    });
+    /* Tautan migrasi dibuka saat aplikasi sudah terbuka: alamat hanya
+       berubah di hash tanpa reload, jadi dengarkan perubahan hash. */
+    window.addEventListener('hashchange', function(){
+      if(!/[#&]data=/.test(String(location.hash||''))) return;
+      importFromLink().then(function(imported){
+        if(!imported) return;
+        if(document.getElementById('app').classList.contains('hidden')) lockApp();
+        else switchTab('hutang');
+        toast('Data hutang terbaru sudah terpasang.');
+      });
     });
     loadState();
     importFromLink().then(function(imported){
