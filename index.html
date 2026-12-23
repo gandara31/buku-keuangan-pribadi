@@ -295,6 +295,8 @@
     var LS_PIN='bukuMandiri.pin.v1';
     var LS_TAB='bukuMandiri.tab.v1';
     var LS_DEBT_TAB='bukuMandiri.debtTab.v1';
+    var LS_SESSION='bukuMandiri.session.v1';
+    var LS_MIGRATION='bukuMandiri.migration.v1';
     var state=null;
     function isDeletedGrab(x){
       if(!x || Number(x.amount)!==50000) return false;
@@ -302,14 +304,86 @@
       return (x.date==='2026-11-22' && src==='grab') || (x.date==='2026-11-21' && (src==='dari grab' || src==='grab'));
     }
     function cleanDeleted(data){
-      if(data && Array.isArray(data.incomes)) data.incomes=data.incomes.filter(function(x){ return !isDeletedGrab(x); });
-      if(data && Array.isArray(data.installments)) data.installments.forEach(function(x){
+      if(!data) return data;
+      if(Array.isArray(data.incomes)) data.incomes=data.incomes.filter(function(x){ return !isDeletedGrab(x); });
+      /* Motor dan Arisan Bu Iyam sudah dihapus dari daftar: buang hutang,
+         cicilan, dan sebutannya di catatan supaya data lama di HP bersih. */
+      if(Array.isArray(data.debts)){
+        var removedIds={};
+        data.debts=data.debts.filter(function(d){
+          var drop=/motor|arisan/i.test(String(d.name||''));
+          if(drop) removedIds[d.id]=true;
+          return !drop;
+        });
+        if(Array.isArray(data.installments)) data.installments=data.installments.filter(function(x){
+          return !removedIds[x.debtId] && !/motor|arisan/i.test(String(x.comp||''));
+        });
+      }
+      if(Array.isArray(data.installments)) data.installments.forEach(function(x){
         if(Number(x.amount)===329000 && String(x.comp||'').indexOf('Yekti')>=0){ x.amount=320000; x.comp=String(x.comp).replace('329rb','320rb'); }
       });
-      if(data && Array.isArray(data.debts)) data.debts.forEach(function(d){
-        if(d.note) d.note=String(d.note).replace(/329rb/g,'320rb').replace(/Rp329\.000/g,'Rp320.000').replace(/Rp1\.730\.000/g,'Rp1.721.000');
+      if(Array.isArray(data.debts)) data.debts.forEach(function(d){
+        if(d.note) d.note=String(d.note)
+          .replace(/[^.]*\b(?:Arisan|Motor)\b[^.]*\.?/gi,'')
+          .replace(/329rb/g,'320rb').replace(/Rp329\.000/g,'Rp320.000')
+          .replace(/Rp1\.730\.000/g,'Rp1.721.000').replace(/Rp3\.960\.000/g,'Rp3.951.000')
+          .replace(/\s{2,}/g,' ').trim();
+        /* Total hutang dihitung otomatis dari jadwal cicilannya sendiri,
+           jadi angka lama yang basi tidak tampil lagi. */
+        if(Array.isArray(data.installments)){
+          var mine=data.installments.filter(function(x){ return x.debtId===d.id; });
+          if(mine.length) d.total=mine.reduce(function(sum,x){ return sum+Number(x.amount||0); },0);
+        }
       });
       return data;
+    }
+    /* Migrasi data lewat tautan khusus: data terbaru hanya ada di fragment
+       (#data=...) tautan yang dibuka pemilik HP, tidak ditanam di file
+       publik ini dan tidak terkirim ke server. Sekali terpasang, fragment
+       dibersihkan dari alamat dan migrasi yang sama tidak diulang, jadi
+       tanda lunas yang dibuat sesudahnya tidak tertimpa. */
+    function importFromLink(){
+      var hash=String(location.hash||'');
+      var m=hash.match(/[#&]data=([A-Za-z0-9\-_]+)/);
+      if(!m) return Promise.resolve(false);
+      var b64=m[1].replace(/-/g,'+').replace(/_/g,'/');
+      while(b64.length%4) b64+='=';
+      var bytes;
+      try{
+        var bin=atob(b64); bytes=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      }catch(e){ return Promise.resolve(false); }
+      function applyPayload(payload){
+        if(!payload || !payload.data || !Array.isArray(payload.data.debts) || !Array.isArray(payload.data.installments)) return false;
+        var done=null; try{ done=localStorage.getItem(LS_MIGRATION); }catch(e){}
+        if(payload.migrationId && done===payload.migrationId) return false;
+        var data=payload.data;
+        data.expenses=Array.isArray(data.expenses)?data.expenses:[];
+        data.incomes=Array.isArray(data.incomes)?data.incomes:[];
+        data.salary=typeof data.salary==='number'?data.salary:4000000;
+        state=cleanDeleted(data); saveState();
+        try{
+          if(payload.migrationId) localStorage.setItem(LS_MIGRATION, payload.migrationId);
+          localStorage.setItem(LS_TAB,'hutang');
+          localStorage.setItem(LS_DEBT_TAB,'yekti');
+        }catch(e){}
+        activeDebtTab='yekti';
+        return true;
+      }
+      function finish(ok){
+        try{ history.replaceState(null,'',location.pathname+location.search+'#hutang/yekti'); }catch(e){}
+        return ok;
+      }
+      if(window.DecompressionStream){
+        try{
+          var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          return new Response(stream).text().then(function(text){
+            return finish(applyPayload(JSON.parse(text)));
+          }).catch(function(){ return finish(false); });
+        }catch(e){ return Promise.resolve(finish(false)); }
+      }
+      try{ return Promise.resolve(finish(applyPayload(JSON.parse(new TextDecoder().decode(bytes))))); }
+      catch(e){ return Promise.resolve(finish(false)); }
     }
     function loadState(){
       try{
@@ -426,9 +500,13 @@
         bar.appendChild(b);
       });
     }
+    function routeHash(){
+      return '#'+currentTab+(currentTab==='hutang' && activeDebtTab ? '/'+activeDebtTab : '');
+    }
     function switchTab(id){
       currentTab=id;
       try{ localStorage.setItem(LS_TAB, id); }catch(e){}
+      try{ history.replaceState(null,'',location.pathname+location.search+routeHash()); }catch(e){}
       TABS.forEach(function(t){
         document.getElementById('tab-'+t.id).classList.toggle('hidden', t.id!==id);
       });
@@ -898,7 +976,7 @@
       el.innerHTML=html;
       el.querySelectorAll('[data-debt-tab]').forEach(function(b){
         b.addEventListener('click', function(){
-          activeDebtTab=b.getAttribute('data-debt-tab'); try{ localStorage.setItem(LS_DEBT_TAB, activeDebtTab); }catch(e){} renderHutang();
+          activeDebtTab=b.getAttribute('data-debt-tab'); try{ localStorage.setItem(LS_DEBT_TAB, activeDebtTab); history.replaceState(null,'',location.pathname+location.search+routeHash()); }catch(e){} renderHutang();
         });
       });
       el.querySelectorAll('[data-perincian]').forEach(function(b){
@@ -944,7 +1022,7 @@
       document.getElementById('restoreBtn').addEventListener('click', function(){ document.getElementById('restoreFile').click(); });
       document.getElementById('restoreFile').addEventListener('change', restoreData);
       document.getElementById('changePinBtn').addEventListener('click', openChangePin);
-      document.getElementById('lockBtn').addEventListener('click', function(){ lockApp(); });
+      document.getElementById('lockBtn').addEventListener('click', function(){ lockApp(true); });
     }
 
     /* ================= Backup & restore ================= */
@@ -982,7 +1060,18 @@
     /* ================= PIN / lock ================= */
     var lockMode='unlock'; /* setup | setup-confirm | unlock */
     var pendingPin=null;
-    function lockApp(){
+    function rememberUnlock(){
+      try{ localStorage.setItem(LS_SESSION, JSON.stringify({ pinHash:getPinHash(), exp:Date.now()+30*24*60*60*1000 })); }catch(e){}
+    }
+    function hasSession(){
+      try{
+        var s=JSON.parse(localStorage.getItem(LS_SESSION)||'null');
+        return !!(s && s.pinHash && s.pinHash===getPinHash() && s.exp>Date.now());
+      }catch(e){ return false; }
+    }
+    function lockApp(manual){
+      if(manual){ try{ localStorage.removeItem(LS_SESSION); }catch(e){} }
+      else if(hasSession()){ unlockApp(); return; }
       pendingPin=null;
       document.getElementById('app').classList.add('hidden');
       document.getElementById('lockScreen').classList.remove('hidden');
@@ -1038,10 +1127,19 @@
       });
     }
     function unlockApp(){
+      rememberUnlock();
       document.getElementById('lockScreen').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
+      /* Refresh tetap di halaman terakhir: alamat (#hutang/yekti) didahulukan,
+         lalu tab terakhir yang tersimpan. */
       var saved='beranda';
-      try{ saved=localStorage.getItem(LS_TAB)||'beranda'; }catch(e){}
+      var hm=String(location.hash||'').match(/^#([a-z]+)(?:\/([a-z0-9\-_]+))?/i);
+      if(hm && document.getElementById('tab-'+hm[1])){
+        saved=hm[1];
+        if(saved==='hutang' && hm[2]){ activeDebtTab=hm[2]; try{ localStorage.setItem(LS_DEBT_TAB, hm[2]); }catch(e){} }
+      } else {
+        try{ saved=localStorage.getItem(LS_TAB)||'beranda'; }catch(e){}
+      }
       if(!document.getElementById('tab-'+saved)) saved='beranda';
       switchTab(saved);
     }
@@ -1064,7 +1162,7 @@
         hashPin(oldP).then(function(h){
           if(h!==getPinHash()){ err.textContent='PIN lama salah.'; return; }
           hashPin(newP).then(function(h2){
-            setPinHash(h2); closeModal(); toast('PIN berhasil diganti.');
+            setPinHash(h2); rememberUnlock(); closeModal(); toast('PIN berhasil diganti.');
           });
         });
       });
@@ -1077,7 +1175,10 @@
       this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);
     });
     loadState();
-    lockApp();
+    importFromLink().then(function(imported){
+      lockApp();
+      if(imported) toast('Data hutang terbaru sudah terpasang.');
+    });
     </script>
   </body>
 </html>
