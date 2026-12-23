@@ -220,6 +220,12 @@
       }
       .sched-row .title{ font-weight:700; font-size:16px; }
       .sched-row .desc{ color:var(--muted); font-size:13px; margin-top:2px; line-height:1.5; }
+      .update-banner{
+        background:#fff4e0; border:2px solid #e8a13a; border-radius:14px;
+        padding:14px 15px; margin:0 0 14px; line-height:1.5; font-size:15px;
+      }
+      .update-banner b{ font-size:16px; }
+      .update-banner .field{ margin:10px 0; background:#ffffff; }
       .lunas-note{
         background:var(--green-soft); border:1.5px solid var(--green); border-radius:14px;
         padding:13px 15px; margin:16px 0 4px; font-weight:800; line-height:1.5;
@@ -245,6 +251,7 @@
     <!-- ======= APP ======= -->
     <div id="app" class="hidden">
       <main class="wrap">
+        <div id="importBanner" class="update-banner hidden" role="alert"></div>
         <section id="tab-beranda"></section>
         <section id="tab-pemasukan" class="hidden"></section>
         <section id="tab-pengeluaran" class="hidden"></section>
@@ -337,53 +344,104 @@
       });
       return data;
     }
-    /* Migrasi data lewat tautan khusus: data terbaru hanya ada di fragment
-       (#data=...) tautan yang dibuka pemilik HP, tidak ditanam di file
-       publik ini dan tidak terkirim ke server. Sekali terpasang, fragment
-       dibersihkan dari alamat dan migrasi yang sama tidak diulang, jadi
-       tanda lunas yang dibuat sesudahnya tidak tertimpa. */
+    /* Migrasi data terbaru v2: tautan pendek berkunci (#k=KODE) atau kode
+       yang dimasukkan manual di aplikasi ini. Data terenkripsi ada di file
+       data-terbaru.json di situs yang sama; kuncinya hanya ada di tautan/
+       kode yang diberikan ke pemilik HP, jadi file publik tidak memuat
+       data hutang yang bisa dibaca orang lain. Cara lama (#data=... sangat
+       panjang) tetap diterima, tetapi kegagalan TIDAK lagi diam-diam:
+       fragment tidak dibersihkan dan pesan kesalahan tampil jelas. */
+    var CURRENT_MIGRATION='2026-12-23-v2';
+    function b64urlToBytes(t){
+      var b64=String(t).replace(/-/g,'+').replace(/_/g,'/');
+      while(b64.length%4) b64+='=';
+      var bin=atob(b64); var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      return bytes;
+    }
+    function applyPayload(payload){
+      if(!payload || !payload.data || !Array.isArray(payload.data.debts) || !Array.isArray(payload.data.installments)) return 'bad';
+      var done=null; try{ done=localStorage.getItem(LS_MIGRATION); }catch(e){}
+      if(payload.migrationId && done===payload.migrationId) return 'already';
+      var data=payload.data;
+      data.expenses=Array.isArray(data.expenses)?data.expenses:[];
+      data.incomes=Array.isArray(data.incomes)?data.incomes:[];
+      data.salary=typeof data.salary==='number'?data.salary:4000000;
+      state=cleanDeleted(data); saveState();
+      try{
+        if(payload.migrationId) localStorage.setItem(LS_MIGRATION, payload.migrationId);
+        localStorage.setItem(LS_TAB,'hutang');
+        localStorage.setItem(LS_DEBT_TAB,'yekti');
+      }catch(e){}
+      activeDebtTab='yekti';
+      return 'ok';
+    }
+    function importError(msg){
+      var el=document.getElementById('importBanner');
+      if(el){ el.textContent=msg; el.classList.remove('hidden'); }
+      toast(msg);
+      return false;
+    }
+    function decryptPayload(keyText){
+      if(!window.crypto || !crypto.subtle) return Promise.reject(new Error('crypto'));
+      var keyBytes;
+      try{ keyBytes=b64urlToBytes(keyText.trim()); }catch(e){ return Promise.reject(new Error('kode')); }
+      if(keyBytes.length!==16 && keyBytes.length!==32) return Promise.reject(new Error('kode'));
+      return fetch('data-terbaru.json?cb='+Date.now(), {cache:'no-store'}).then(function(r){
+        if(!r.ok) throw new Error('unduh');
+        return r.json();
+      }).then(function(file){
+        return crypto.subtle.importKey('raw', keyBytes, {name:'AES-GCM'}, false, ['decrypt']).then(function(key){
+          return crypto.subtle.decrypt({name:'AES-GCM', iv:b64urlToBytes(file.iv)}, key, b64urlToBytes(file.ct));
+        });
+      }).then(function(buf){
+        return JSON.parse(new TextDecoder().decode(buf));
+      });
+    }
+    function applyUpdateCode(code){
+      code=String(code||'').trim();
+      if(!code){ toast('Masukkan kode pembaruannya dulu ya.'); return Promise.resolve(false); }
+      /* Kode boleh ditempel sebagai tautan utuh: ambil bagian k= nya. */
+      var m=code.match(/[#?&]k=([A-Za-z0-9\-_]+)/);
+      if(m) code=m[1];
+      return decryptPayload(code).then(function(payload){
+        var res=applyPayload(payload);
+        if(res==='bad') return importError('Kode benar, tetapi datanya tidak cocok. Coba lagi ya.');
+        try{ history.replaceState(null,'',location.pathname+location.search+'#hutang/yekti'); }catch(e){}
+        var el=document.getElementById('importBanner'); if(el) el.classList.add('hidden');
+        if(document.getElementById('app').classList.contains('hidden')) lockApp();
+        else { renderAll(); switchTab('hutang'); }
+        toast(res==='already' ? 'Data hutang terbaru sudah terpasang.' : 'Data hutang terbaru sudah terpasang.');
+        return true;
+      }).catch(function(){
+        return importError('Kode pembaruan tidak berhasil. Periksa kodenya, lalu coba lagi di aplikasi ini.');
+      });
+    }
     function importFromLink(){
       var hash=String(location.hash||'');
+      var km=hash.match(/[#&]k=([A-Za-z0-9\-_]+)/);
+      if(km) return applyUpdateCode(km[1]);
       var m=hash.match(/[#&]data=([A-Za-z0-9\-_]+)/);
       if(!m) return Promise.resolve(false);
-      var b64=m[1].replace(/-/g,'+').replace(/_/g,'/');
-      while(b64.length%4) b64+='=';
       var bytes;
-      try{
-        var bin=atob(b64); bytes=new Uint8Array(bin.length);
-        for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-      }catch(e){ return Promise.resolve(false); }
-      function applyPayload(payload){
-        if(!payload || !payload.data || !Array.isArray(payload.data.debts) || !Array.isArray(payload.data.installments)) return false;
-        var done=null; try{ done=localStorage.getItem(LS_MIGRATION); }catch(e){}
-        if(payload.migrationId && done===payload.migrationId) return false;
-        var data=payload.data;
-        data.expenses=Array.isArray(data.expenses)?data.expenses:[];
-        data.incomes=Array.isArray(data.incomes)?data.incomes:[];
-        data.salary=typeof data.salary==='number'?data.salary:4000000;
-        state=cleanDeleted(data); saveState();
-        try{
-          if(payload.migrationId) localStorage.setItem(LS_MIGRATION, payload.migrationId);
-          localStorage.setItem(LS_TAB,'hutang');
-          localStorage.setItem(LS_DEBT_TAB,'yekti');
-        }catch(e){}
-        activeDebtTab='yekti';
-        return true;
-      }
-      function finish(ok){
+      try{ bytes=b64urlToBytes(m[1]); }
+      catch(e){ return Promise.resolve(importError('Tautan data rusak/terpotong. Minta kode pembaruan pendeknya ya.')); }
+      function finishPayload(payload){
+        var res=applyPayload(payload);
+        if(res==='bad') return importError('Tautan data tidak cocok. Minta kode pembaruan pendeknya ya.');
         try{ history.replaceState(null,'',location.pathname+location.search+'#hutang/yekti'); }catch(e){}
-        return ok;
+        return true;
       }
       if(window.DecompressionStream){
         try{
           var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
           return new Response(stream).text().then(function(text){
-            return finish(applyPayload(JSON.parse(text)));
-          }).catch(function(){ return finish(false); });
-        }catch(e){ return Promise.resolve(finish(false)); }
+            return finishPayload(JSON.parse(text));
+          }).catch(function(){ return importError('Tautan data terpotong/gagal dibuka. Minta kode pembaruan pendeknya ya.'); });
+        }catch(e){ return Promise.resolve(importError('Tautan data gagal dibuka. Minta kode pembaruan pendeknya ya.')); }
       }
-      try{ return Promise.resolve(finish(applyPayload(JSON.parse(new TextDecoder().decode(bytes))))); }
-      catch(e){ return Promise.resolve(finish(false)); }
+      try{ return Promise.resolve(finishPayload(JSON.parse(new TextDecoder().decode(bytes)))); }
+      catch(e){ return Promise.resolve(importError('Tautan data gagal dibuka. Minta kode pembaruan pendeknya ya.')); }
     }
     function loadState(){
       try{
@@ -888,6 +946,13 @@
       if(state.debts.length===0){
         html+='<div class="card"><p class="divider-note" style="margin:0;">Belum ada data hutang di HP ini. Ketuk <b>Pulihkan Data</b> di bawah, lalu pilih file cadangan terbaru.</p></div>';
       }
+      var migDone=null; try{ migDone=localStorage.getItem(LS_MIGRATION); }catch(e){}
+      if(migDone!==CURRENT_MIGRATION){
+        html+='<div class="update-banner"><b>Data hutang di HP ini masih data lama.</b><br />'+
+          'Tempel kode pembaruan di sini, lalu ketuk tombolnya. Data terbaru langsung terpasang di aplikasi ini.'+
+          '<input class="field" type="text" id="updateCodeInput" placeholder="Tempel kode pembaruan di sini" autocomplete="off" />'+
+          '<button class="btn btn-green btn-block" id="updateCodeBtn">Pasang Data Terbaru</button></div>';
+      }
 
       /* Dua tab saja untuk hutang ke orang (nama diambil dari data di HP,
          tidak ditanam di file ini); hutang lain tampil terpisah di bawah. */
@@ -968,6 +1033,8 @@
         '<p class="divider-note">Data tersimpan hanya di perangkat ini. Cadangkan secara berkala supaya datamu aman.</p>'+
         '<button class="btn btn-ghost btn-block" id="backupBtn" style="margin-top:8px;">Cadangkan Data</button>'+
         '<button class="btn btn-ghost btn-block" id="restoreBtn" style="margin-top:10px;">Pulihkan Data</button>'+
+        '<input class="field" type="text" id="updateCodeInput2" placeholder="Tempel kode pembaruan data hutang" autocomplete="off" style="margin-top:10px;" />'+
+        '<button class="btn btn-green btn-block" id="updateCodeBtn2" style="margin-top:10px;">Pasang Data Terbaru</button>'+
         '<input type="file" id="restoreFile" accept="application/json,.json" class="hidden" />'+
         '<button class="btn btn-ghost btn-block" id="changePinBtn" style="margin-top:10px;">Ganti PIN</button>'+
         '<button class="btn btn-danger-ghost btn-block" id="lockBtn" style="margin-top:10px;">Kunci Aplikasi</button>'+
@@ -1020,6 +1087,10 @@
       });
       document.getElementById('backupBtn').addEventListener('click', backupData);
       document.getElementById('restoreBtn').addEventListener('click', function(){ document.getElementById('restoreFile').click(); });
+      var ucb=document.getElementById('updateCodeBtn');
+      if(ucb) ucb.addEventListener('click', function(){ applyUpdateCode(document.getElementById('updateCodeInput').value); });
+      var ucb2=document.getElementById('updateCodeBtn2');
+      if(ucb2) ucb2.addEventListener('click', function(){ applyUpdateCode(document.getElementById('updateCodeInput2').value); });
       document.getElementById('restoreFile').addEventListener('change', restoreData);
       document.getElementById('changePinBtn').addEventListener('click', openChangePin);
       document.getElementById('lockBtn').addEventListener('click', function(){ lockApp(true); });
@@ -1133,7 +1204,7 @@
       /* Refresh tetap di halaman terakhir: alamat (#hutang/yekti) didahulukan,
          lalu tab terakhir yang tersimpan. */
       var saved='beranda';
-      if(/[#&]data=/.test(String(location.hash||''))){ saved='hutang'; }
+      if(/[#&](data|k)=/.test(String(location.hash||''))){ saved='hutang'; }
       var hm=String(location.hash||'').match(/^#([a-z]+)(?:\/([a-z0-9\-_]+))?/i);
       if(saved!=='hutang' && hm && document.getElementById('tab-'+hm[1])){
         saved=hm[1];
@@ -1178,18 +1249,12 @@
     /* Tautan migrasi dibuka saat aplikasi sudah terbuka: alamat hanya
        berubah di hash tanpa reload, jadi dengarkan perubahan hash. */
     window.addEventListener('hashchange', function(){
-      if(!/[#&]data=/.test(String(location.hash||''))) return;
-      importFromLink().then(function(imported){
-        if(!imported) return;
-        if(document.getElementById('app').classList.contains('hidden')) lockApp();
-        else switchTab('hutang');
-        toast('Data hutang terbaru sudah terpasang.');
-      });
+      if(!/[#&](data|k)=/.test(String(location.hash||''))) return;
+      importFromLink();
     });
     loadState();
-    importFromLink().then(function(imported){
-      lockApp();
-      if(imported) toast('Data hutang terbaru sudah terpasang.');
+    importFromLink().then(function(){
+      if(document.getElementById('app').classList.contains('hidden')) lockApp();
     });
     </script>
   </body>
