@@ -303,6 +303,12 @@
     }
     function cleanDeleted(data){
       if(data && Array.isArray(data.incomes)) data.incomes=data.incomes.filter(function(x){ return !isDeletedGrab(x); });
+      if(data && Array.isArray(data.installments)) data.installments.forEach(function(x){
+        if(Number(x.amount)===329000 && String(x.comp||'').indexOf('Yekti')>=0){ x.amount=320000; x.comp=String(x.comp).replace('329rb','320rb'); }
+      });
+      if(data && Array.isArray(data.debts)) data.debts.forEach(function(d){
+        if(d.note) d.note=String(d.note).replace(/329rb/g,'320rb').replace(/Rp329\.000/g,'Rp320.000').replace(/Rp1\.730\.000/g,'Rp1.721.000');
+      });
       return data;
     }
     function loadState(){
