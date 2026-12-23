@@ -294,15 +294,25 @@
     var LS_DATA='bukuMandiri.data.v1';
     var LS_PIN='bukuMandiri.pin.v1';
     var LS_TAB='bukuMandiri.tab.v1';
+    var LS_DEBT_TAB='bukuMandiri.debtTab.v1';
     var state=null;
+    function isDeletedGrab(x){
+      if(!x || Number(x.amount)!==50000) return false;
+      var src=String(x.source||'').trim().toLowerCase().replace(/\s+/g,' ');
+      return (x.date==='2026-11-22' && src==='grab') || (x.date==='2026-11-21' && (src==='dari grab' || src==='grab'));
+    }
+    function cleanDeleted(data){
+      if(data && Array.isArray(data.incomes)) data.incomes=data.incomes.filter(function(x){ return !isDeletedGrab(x); });
+      return data;
+    }
     function loadState(){
       try{
         var raw=localStorage.getItem(LS_DATA);
-        if(raw){ var parsed=JSON.parse(raw); if(parsed && parsed.debts && parsed.installments){ state=parsed; return; } }
+        if(raw){ var parsed=JSON.parse(raw); if(parsed && parsed.debts && parsed.installments){ state=cleanDeleted(parsed); saveState(); return; } }
       }catch(e){}
       state={version:1, salary:4000000, debts:[], incomes:[], installments:[], expenses:[]}; saveState();
     }
-    function saveState(){ try{ localStorage.setItem(LS_DATA, JSON.stringify(state)); }catch(e){} }
+    function saveState(){ cleanDeleted(state); try{ localStorage.setItem(LS_DATA, JSON.stringify(state)); }catch(e){} }
     function getPinHash(){ try{ return localStorage.getItem(LS_PIN); }catch(e){ return null; } }
     function setPinHash(h){ try{ localStorage.setItem(LS_PIN, h); }catch(e){} }
 
@@ -627,7 +637,7 @@
       }
     }
     /* ================= Hutang ================= */
-    var activeDebtTab=null;
+    var activeDebtTab=null; try{ activeDebtTab=localStorage.getItem(LS_DEBT_TAB); }catch(e){}
     function debtLabel(d){ return String(d.name||'').replace(/^hutang\s+/i,''); }
     function isPersonDebt(d){ return /^hutang\s+/i.test(String(d.name||'')); }
     function debtComponents(d){
@@ -882,7 +892,7 @@
       el.innerHTML=html;
       el.querySelectorAll('[data-debt-tab]').forEach(function(b){
         b.addEventListener('click', function(){
-          activeDebtTab=b.getAttribute('data-debt-tab'); renderHutang();
+          activeDebtTab=b.getAttribute('data-debt-tab'); try{ localStorage.setItem(LS_DEBT_TAB, activeDebtTab); }catch(e){} renderHutang();
         });
       });
       el.querySelectorAll('[data-perincian]').forEach(function(b){
@@ -955,7 +965,7 @@
           }
           data.expenses=Array.isArray(data.expenses)?data.expenses:[];
           data.salary=typeof data.salary==='number'?data.salary:4000000;
-          state=data; saveState(); expandedDebts={}; activeDebtTab=null; renderAll();
+          state=cleanDeleted(data); saveState(); expandedDebts={}; renderAll();
           toast('Data berhasil dipulihkan.');
         }catch(err){ toast('File cadangan tidak bisa dibaca.'); }
         e.target.value='';
