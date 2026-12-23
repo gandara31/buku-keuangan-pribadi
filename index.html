@@ -3,29 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%230d1811%22%2F%3E%3Cg%20transform%3D%22translate%28106%20106%29%20scale%2812.5%29%22%20fill%3D%22none%22%20stroke%3D%22%2343c465%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2019.5A2.5%202.5%200%200%201%206.5%2017H20%22%2F%3E%3Cpath%20d%3D%22M6.5%202H20v20H6.5A2.5%202.5%200%200%201%204%2019.5v-15A2.5%202.5%200%200%201%206.5%202z%22%2F%3E%3Cpath%20d%3D%22M9%207h7M9%2011h5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%23e8f5ec%22%2F%3E%3Cg%20transform%3D%22translate%28106%20106%29%20scale%2812.5%29%22%20fill%3D%22none%22%20stroke%3D%22%2343c465%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2019.5A2.5%202.5%200%200%201%206.5%2017H20%22%2F%3E%3Cpath%20d%3D%22M6.5%202H20v20H6.5A2.5%202.5%200%200%201%204%2019.5v-15A2.5%202.5%200%200%201%206.5%202z%22%2F%3E%3Cpath%20d%3D%22M9%207h7M9%2011h5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
     <link rel="apple-touch-icon" href="icon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#0a120d" />
+    <meta name="theme-color" content="#f4f8f5" />
     <title>Buku Hutang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <style>
       :root{
-        --bg:#0a120d;
-        --bg2:#0d1811;
-        --card:#152219;
-        --card2:#1a2b20;
-        --line:#263b2d;
-        --text:#f2f7f3;
-        --muted:#9db3a4;
-        --green:#43c465;
-        --green-soft:rgba(67,196,101,.14);
-        --amber:#f0b73f;
-        --red:#e5604f;
-        --red-soft:rgba(229,96,79,.13);
+        --bg:#f4f8f5;
+        --bg2:#e8f1eb;
+        --card:#ffffff;
+        --card2:#eaf4ee;
+        --line:#cfded4;
+        --text:#17301f;
+        --muted:#5c7264;
+        --green:#1e9e4a;
+        --green-dark:#147a37;
+        --green-soft:rgba(30,158,74,.13);
+        --amber:#b97a08;
+        --red:#c93b2a;
+        --red-soft:rgba(201,59,42,.10);
         --radius:18px;
       }
       *{ box-sizing:border-box; }
@@ -86,7 +87,7 @@
         font-size:15px; font-weight:700; min-height:48px;
         display:inline-flex; align-items:center; justify-content:center; gap:8px;
       }
-      .btn-green{ background:var(--green); color:#07130b; }
+      .btn-green{ background:var(--green); color:#ffffff; }
       .btn-ghost{ background:var(--card2); color:var(--text); border:1px solid var(--line); }
       .btn-danger-ghost{ background:transparent; color:var(--red); border:1px solid var(--line); }
       .btn-block{ width:100%; }
@@ -103,7 +104,7 @@
         font-size:20px; font-weight:800; line-height:1; padding:0;
         display:inline-flex; align-items:center; justify-content:center;
       }
-      .check-btn.checked{ background:var(--green); border-color:var(--green); color:#07130b; }
+      .check-btn.checked{ background:var(--green); border-color:var(--green); color:#ffffff; }
       .check-btn:active{ transform:scale(.94); }
       .kv{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:11px 0; border-bottom:1px solid var(--line); }
       .kv:last-child{ border-bottom:none; }
@@ -122,7 +123,7 @@
       /* Bottom nav */
       .tabbar{
         position:fixed; left:0; right:0; bottom:0; z-index:40;
-        background:rgba(10,18,13,.96); border-top:1px solid var(--line);
+        background:rgba(255,255,255,.97); border-top:1px solid var(--line);
         backdrop-filter:blur(8px);
       }
       .tabbar-inner{ max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
@@ -141,10 +142,10 @@
       }
       .logo-badge{
         width:150px; height:150px; border-radius:38px;
-        background:linear-gradient(145deg,#1d3324,#12241a);
+        background:linear-gradient(145deg,#ffffff,#dff2e5);
         border:1px solid var(--line);
         display:flex; align-items:center; justify-content:center;
-        box-shadow:0 24px 50px rgba(0,0,0,.45);
+        box-shadow:0 18px 40px rgba(23,48,31,.16);
       }
       .logo-badge svg{ width:84px; height:84px; }
       .logo-title{ font-size:40px; font-weight:800; letter-spacing:-.02em; margin:26px 0 0; }
@@ -169,7 +170,7 @@
       @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
       /* Modal */
       .modal-back{
-        position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.65);
+        position:fixed; inset:0; z-index:90; background:rgba(23,48,31,.45);
         display:flex; align-items:flex-end; justify-content:center;
       }
       .modal{
@@ -189,6 +190,40 @@
       .clickable{ cursor:pointer; }
       .clickable:active{ background:var(--card2); }
       .divider-note{ color:var(--muted); font-size:13px; line-height:1.55; margin:0 0 6px; }
+      /* Tab hutang per nama */
+      .debt-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 14px; }
+      .debt-tab{
+        min-height:58px; border-radius:16px; border:2px solid var(--line);
+        background:var(--card); color:var(--muted);
+        font-size:19px; font-weight:800; padding:10px 8px;
+      }
+      .debt-tab.active{ background:var(--green); border-color:var(--green); color:#ffffff; }
+      .payday{
+        background:var(--green-soft); border:1.5px solid var(--green);
+        border-radius:14px; padding:13px 15px; margin:12px 0 4px;
+        font-size:17px; font-weight:800; color:var(--text); line-height:1.45;
+      }
+      .payday .money{ color:var(--green-dark); }
+      .summary-card{ background:var(--card2); border:2px solid var(--green); }
+      .summary-card .kv .k{ color:var(--text); font-weight:700; }
+      .summary-total{ font-size:19px; }
+      .sched-month{
+        display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+        background:var(--green); color:#ffffff; border-radius:14px;
+        padding:12px 16px; margin:18px 0 10px;
+      }
+      .sched-month .mname{ font-size:18px; font-weight:800; }
+      .sched-month .mtotal2{ font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .sched-row{
+        background:var(--card); border:1px solid var(--line); border-radius:14px;
+        padding:12px 14px; margin-bottom:8px;
+      }
+      .sched-row .title{ font-weight:700; font-size:16px; }
+      .sched-row .desc{ color:var(--muted); font-size:13px; margin-top:2px; line-height:1.5; }
+      .lunas-note{
+        background:var(--green-soft); border:1.5px solid var(--green); border-radius:14px;
+        padding:13px 15px; margin:16px 0 4px; font-weight:800; line-height:1.5;
+      }
       @media (prefers-reduced-motion: reduce){ .shake{ animation:none; } .toast{ transition:none; } }
     </style>
   </head>
@@ -197,7 +232,7 @@
     <div class="lock" id="lockScreen">
       <div class="lock-card" id="lockCard">
         <div class="logo-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#43c465" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1e9e4a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
         </div>
         <h1 id="lockTitle">Buat PIN Kamu</h1>
         <p id="lockDesc">Aplikasi ini hanya tersimpan di perangkat ini dan tidak terhubung ke akun mana pun. Buat PIN 4–6 digit untuk menguncinya.</p>
@@ -393,7 +428,7 @@
       document.getElementById('tab-beranda').innerHTML=
         '<div class="home-hero">'+
           '<div class="logo-badge" aria-hidden="true">'+
-            '<svg viewBox="0 0 24 24" fill="none" stroke="#43c465" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>'+
+            '<svg viewBox="0 0 24 24" fill="none" stroke="#1e9e4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>'+
           '</div>'+
           '<div class="logo-title">Buku Hutang</div>'+
         '</div>';
@@ -584,79 +619,244 @@
       });
     }
 
+    function series(debtId, comp, amount, day, startYear, startMonth, startKe, count, of, out){
+      for(var i=0;i<count;i++){
+        var m=startMonth+i, y=startYear+Math.floor(m/12); m=((m%12)+12)%12;
+        out.push({ id:uid(), debtId:debtId, comp:comp, date:isoOf(y,m,day),
+                   amount:amount, ke:startKe+i, of:of, paid:false, paidDate:null });
+      }
+    }
     /* ================= Hutang ================= */
+    var activeDebtTab=null;
+    function debtLabel(d){ return String(d.name||'').replace(/^hutang\s+/i,''); }
+    function isPersonDebt(d){ return /^hutang\s+/i.test(String(d.name||'')); }
+    function debtComponents(d){
+      var comps={};
+      state.installments.forEach(function(it){ if(it.debtId===d.id){ (comps[it.comp]=comps[it.comp]||[]).push(it); } });
+      return Object.keys(comps).map(function(cn){
+        var list=comps[cn].slice().sort(function(a,b){ return a.date.localeCompare(b.date); });
+        var unpaid=list.filter(function(it){ return !it.paid; });
+        var sisa=0; unpaid.forEach(function(it){ sisa+=it.amount; });
+        var next=unpaid[0]||null;
+        return { name:cn, list:list, unpaid:unpaid, next:next, sisa:sisa,
+                 day: next ? parseInt(next.date.split('-')[2],10) : null };
+      }).sort(function(a,b){
+        if(!a.next) return 1; if(!b.next) return -1;
+        return a.next.date.localeCompare(b.next.date) || b.next.amount-a.next.amount;
+      });
+    }
+    /* Total sekali bayar: cicilan berikutnya dari tiap komponen dijumlahkan. */
+    function debtCycleTotal(d){
+      var s=0;
+      debtComponents(d).forEach(function(c){ if(c.next) s+=c.next.amount; });
+      return s;
+    }
+    /* Total siklus berikutnya: cicilan kedua dari tiap komponen
+       (komponen yang habis tidak dihitung lagi). */
+    function debtNextCycleTotal(d){
+      var s=0;
+      debtComponents(d).forEach(function(c){ if(c.unpaid[1]) s+=c.unpaid[1].amount; });
+      return s;
+    }
+    /* Hutang bukan nama orang masuk ke tab orang yang ditunjuk data
+       (tabId); bila data lama belum menunjuk, masuk tab orang terakhir. */
+    function debtTabOwner(d, personDebts){
+      if(isPersonDebt(d)) return d;
+      for(var i=0;i<personDebts.length;i++) if(personDebts[i].id===d.tabId) return personDebts[i];
+      return personDebts.length ? personDebts[personDebts.length-1] : null;
+    }
+    function cleanCompName(d, cn){
+      var s=String(cn||'');
+      var prefix=String(d.name||'')+' — ';
+      if(s.indexOf(prefix)===0) s=s.slice(prefix.length);
+      return s;
+    }
+    function debtCardHtml(d){
+      var rem=debtRemaining(d);
+      var pct=d.total>0 ? Math.round((d.total-rem)/d.total*100) : 0;
+      var open=!!expandedDebts[d.id];
+      var html='<div class="card"><div class="rowline"><div><div class="title bold" style="font-size:20px;">'+esc(d.name)+'</div>'+
+        (d.note ? '<div class="desc muted small" style="margin-top:3px; line-height:1.5;">'+esc(d.note)+'</div>' : '')+'</div>'+
+        '<span class="money" style="font-size:18px;">'+fmtRp(rem)+'</span></div>'+
+        '<div class="progress"><div style="width:'+pct+'%"></div></div>'+
+        '<div class="rowline" style="margin-top:8px;"><span class="small muted">Sisa hutang keseluruhan</span><span class="small muted">'+pct+'% terbayar</span></div>';
+
+      /* Komponen dikelompokkan menurut tanggal bayarnya, tanggal lain
+         (mis. tanggal 20) tampil menonjol, tidak tenggelam di daftar. */
+      var comps=debtComponents(d);
+      var byDay={};
+      comps.forEach(function(c){ if(c.next){ (byDay[c.day]=byDay[c.day]||[]).push(c); } });
+      Object.keys(byDay).sort(function(a,b){ return a-b; }).forEach(function(day){
+        var group=byDay[day];
+        var dayTotal=0; group.forEach(function(c){ dayTotal+=c.next.amount; });
+        if(group.length===1){
+          var only=group[0];
+          html+='<div class="payday">Dibayar tiap tanggal '+day+' — <span class="money">'+fmtRp(only.next.amount)+'</span> sisa '+only.unpaid.length+'x'+
+            '<div class="small muted" style="font-weight:600; margin-top:3px;">'+esc(cleanCompName(d, only.name))+' · berikutnya pembayaran ke-'+only.next.ke+' dari '+only.next.of+'x · '+fmtDate(only.next.date)+'</div></div>';
+        } else {
+          html+='<div class="payday">Dibayar tiap tanggal '+day+' — <span class="money">'+fmtRp(dayTotal)+'</span></div>';
+          group.forEach(function(c){
+            html+='<div class="kv"><span class="k"><b style="color:var(--text);">'+esc(cleanCompName(d, c.name))+'</b><br /><span class="small">Berikutnya pembayaran ke-'+c.next.ke+' dari '+c.next.of+'x · '+fmtDate(c.next.date)+' · sisa '+c.unpaid.length+'x</span></span>'+
+              '<span class="v" style="display:inline-flex; align-items:center; gap:10px;"><span>'+fmtRp(c.next.amount)+'</span>'+
+              '<button class="check-btn" data-toggle-pay="'+c.next.id+'" aria-label="Tandai lunas">✓</button></span></div>';
+          });
+        }
+        if(group.length===1){
+          html+='<div class="rowline" style="margin-top:10px;"><span class="small muted">Ketuk centang kalau sudah dibayar</span>'+
+            '<button class="check-btn" data-toggle-pay="'+group[0].next.id+'" aria-label="Tandai lunas">✓</button></div>';
+        }
+      });
+      comps.filter(function(c){ return !c.next; }).forEach(function(c){
+        html+='<div class="kv"><span class="k">'+esc(cleanCompName(d, c.name))+'</span><span class="v green">✓ Lunas</span></div>';
+      });
+
+      html+='<button class="btn btn-ghost btn-block" data-perincian="'+d.id+'" style="margin-top:14px;">Perincian semua cicilan '+(open?'▴':'▾')+'</button>';
+      if(open){
+        var mine=state.installments.filter(function(it){ return it.debtId===d.id; });
+        var byMonth={};
+        mine.forEach(function(it){ var k=scheduleGroupKey(it.date); (byMonth[k]=byMonth[k]||[]).push(it); });
+        Object.keys(byMonth).sort().forEach(function(k){
+          var rows=byMonth[k].slice().sort(function(a,b){ return a.date.localeCompare(b.date); });
+          var tot=0; rows.forEach(function(r){ if(!r.paid) tot+=r.amount; });
+          html+='<div class="month-head"><span class="mname">'+esc(monthLabel(k))+'</span><span class="mtotal" style="color:var(--text);">'+fmtRp(tot)+'</span></div>';
+          rows.forEach(function(it){
+            html+='<div class="item" style="margin-bottom:8px;"><div class="rowline"><div><div class="title" style="font-size:15px;">'+esc(cleanCompName(d, it.comp))+'</div><div class="desc">'+fmtDate(it.date)+' · Pembayaran ke-'+it.ke+' dari '+it.of+'x</div></div><span class="money">'+fmtRp(it.amount)+'</span></div>'+
+              '<div style="margin-top:10px;">'+(it.paid
+                ? '<span class="badge-lunas">✓ Lunas</span>'
+                : '<button class="btn btn-green btn-small" data-pay="'+it.id+'">Sudah bayar</button>')+'</div></div>';
+          });
+        });
+      }
+      html+='</div>';
+      return html;
+    }
+    function tabMembers(person, personDebts, otherDebts){
+      return [person].concat(otherDebts.filter(function(o){
+        var owner=debtTabOwner(o, personDebts);
+        return owner && owner.id===person.id;
+      }));
+    }
+    /* Jadwal lengkap per bulan sampai pembayaran terakhir (lunas):
+       tiap bulan ada keterangan bulan-tahun dan totalnya, tiap baris
+       ada tanggal bayar lengkapnya. */
+    function scheduleHtml(members){
+      var rows=[];
+      members.forEach(function(d){
+        state.installments.forEach(function(it){
+          if(it.debtId===d.id) rows.push({ debt:d, it:it });
+        });
+      });
+      rows.sort(function(a,b){
+        return a.it.date.localeCompare(b.it.date) || b.it.amount-a.it.amount;
+      });
+      if(rows.length===0) return '<div class="card"><p class="divider-note" style="margin:0;">Belum ada jadwal cicilan.</p></div>';
+      var byMonth={};
+      rows.forEach(function(r){
+        var k=monthKeyOf(r.it.date);
+        (byMonth[k]=byMonth[k]||[]).push(r);
+      });
+      var html='';
+      Object.keys(byMonth).sort().forEach(function(k){
+        var list=byMonth[k];
+        var tot=0, cnt=0;
+        list.forEach(function(r){ if(!r.it.paid){ tot+=r.it.amount; cnt++; } });
+        html+='<div class="sched-month"><span class="mname">'+esc(monthLabel(k))+'</span>'+
+          '<span class="mtotal2">'+fmtRp(tot)+'</span></div>';
+        list.forEach(function(r){
+          var it=r.it;
+          var label=(r.debt.id===members[0].id ? '' : esc(r.debt.name)+' · ')+esc(cleanCompName(r.debt, it.comp));
+          html+='<div class="sched-row"><div class="rowline"><div><div class="title">'+label+'</div>'+
+            '<div class="desc">Bayar '+fmtDate(it.date)+' · pembayaran ke-'+it.ke+' dari '+it.of+'x'+(it.ke===it.of?' · <b>terakhir, lunas</b>':'')+(it.paid?' · ✓ sudah dibayar':'')+'</div></div>'+
+            '<span style="display:inline-flex; align-items:center; gap:10px;"><span class="money'+(it.paid?' green':'')+'">'+fmtRp(it.amount)+'</span>'+
+            '<button class="check-btn'+(it.paid?' checked':'')+'" data-toggle-pay="'+it.id+'" aria-label="'+(it.paid?'Batalkan lunas':'Tandai lunas')+'">✓</button></span></div></div>';
+        });
+      });
+      var last=rows[rows.length-1].it;
+      html+='<div class="lunas-note">Pembayaran terakhir '+fmtDate(last.date)+' — sesudah itu lunas.</div>';
+      return html;
+    }
+    function tabHeaderHtml(person, members){
+      var rem=0; members.forEach(function(m){ rem+=debtRemaining(m); });
+      var names=members.slice(1).map(function(m){ return m.name; });
+      return '<div class="card"><div class="rowline"><div><div class="title bold" style="font-size:20px;">'+esc(person.name)+'</div>'+
+        (person.note ? '<div class="desc muted small" style="margin-top:3px; line-height:1.5;">'+esc(person.note)+'</div>' : '')+
+        (names.length ? '<div class="desc muted small" style="margin-top:3px;">Termasuk '+esc(names.join(' dan '))+'.</div>' : '')+
+        '</div><span class="money" style="font-size:18px;">'+fmtRp(rem)+'</span></div>'+
+        '<div class="rowline" style="margin-top:8px;"><span class="small muted">Sisa hutang keseluruhan tab ini</span></div></div>'+
+        '<h2>Jadwal per Bulan sampai Lunas</h2>'+
+        '<p class="divider-note">Disusun menurut bulan dan tanggal bayarnya, sampai pembayaran terakhir. Ketuk tanda ✓ kalau cicilan sudah dibayar.</p>';
+    }
     function renderHutang(){
       var el=document.getElementById('tab-hutang');
       var html='<h1>Hutang</h1><p class="sub">Daftar hutang yang belum lunas.</p>';
       html+='<div class="card" style="background:var(--card2);"><div class="rowline"><span class="muted">Total hutang belum lunas</span><span class="money" style="font-size:21px;">'+fmtRp(totalRemaining())+'</span></div></div>';
 
-      /* Rincian total hutang per bulan — semua hutang digabung, urut dari bulan terdekat. */
-      var months=monthlyDebtTotals();
-      if(months.length>0){
-        html+='<h2>Rincian Total Hutang per Bulan</h2>';
-        html+='<p class="divider-note">Total cicilan tiap bulan, semua hutang digabung — yang belum dibayar dan yang sudah dibayar. Ketuk bulan untuk melihat rinciannya, ketuk tanda ✓ untuk menandai cicilan lunas.</p>';
-        months.forEach(function(mo){
-          var open=!!expandedMonths[mo.key];
-          html+='<div class="card"><div class="rowline clickable" data-month="'+mo.key+'"><div><div class="title bold" style="font-size:17px;">'+esc(monthLabel(mo.key))+' '+(open?'▴':'▾')+'</div><div class="desc muted small" style="margin-top:2px;">'+mo.count+' cicilan belum dibayar</div></div>'+
-            '<span class="money" style="font-size:18px;">'+fmtRp(mo.total)+'</span></div>';
-          if(mo.paidTotal>0){
-            html+='<div class="rowline" style="margin-top:8px;"><span class="small green">✓ Sudah dibayar ('+mo.paidCount+' cicilan)</span><span class="money green" style="font-size:15px;">'+fmtRp(mo.paidTotal)+'</span></div>';
-          }
-          if(open){
-            html+='<div style="margin-top:12px;">';
-            mo.rows.forEach(function(it){
-              var d=debtById(it.debtId);
-              html+='<div class="kv"><span class="k">'+esc(d?d.name:'')+' · '+esc(it.comp)+'<br /><span class="small">'+fmtDate(it.date)+' · Cicilan Ke-'+it.ke+'/'+it.of+(it.paid?' · Lunas':'')+'</span></span>'+
-                '<span class="v" style="display:inline-flex; align-items:center; gap:10px;"><span class="'+(it.paid?'green':'')+'">'+(it.paid?'✓ ':'')+fmtRp(it.amount)+'</span>'+
-                '<button class="check-btn'+(it.paid?' checked':'')+'" data-toggle-pay="'+it.id+'" aria-label="'+(it.paid?'Batalkan lunas':'Tandai lunas')+'">✓</button></span></div>';
-            });
-            html+='</div>';
-          }
-          html+='</div>';
-        });
-        html+='<p class="divider-note" style="text-align:right;">Total semua bulan: <b style="color:var(--text);">'+fmtRp(totalRemaining())+'</b></p>';
+      if(state.debts.length===0){
+        html+='<div class="card"><p class="divider-note" style="margin:0;">Belum ada data hutang di HP ini. Ketuk <b>Pulihkan Data</b> di bawah, lalu pilih file cadangan terbaru.</p></div>';
       }
 
-      state.debts.forEach(function(d){
-        var rem=debtRemaining(d);
-        var pct=d.total>0 ? Math.round((d.total-rem)/d.total*100) : 0;
-        var open=!!expandedDebts[d.id];
-        html+='<div class="card"><div class="rowline"><div><div class="title bold" style="font-size:18px;">'+esc(d.name)+'</div><div class="desc muted small" style="margin-top:2px;">'+esc(d.note||'')+'</div></div>'+
-          '<span class="money" style="font-size:18px;">'+fmtRp(rem)+'</span></div>'+
-          '<div class="progress"><div style="width:'+pct+'%"></div></div>'+
-          '<div class="rowline" style="margin-top:8px;"><span class="small muted">Sudah terbayar '+fmtRp(d.total-rem)+' dari '+fmtRp(d.total)+'</span><span class="small muted">'+pct+'%</span></div>'+
-          '<button class="btn btn-ghost btn-block" data-perincian="'+d.id+'" style="margin-top:14px;">Perincian '+(open?'▴':'▾')+'</button>';
-        if(open){
-          /* Ringkasan per komponen */
-          var comps={};
-          state.installments.forEach(function(it){ if(it.debtId===d.id){ (comps[it.comp]=comps[it.comp]||[]).push(it); } });
-          html+='<div style="margin-top:16px;">';
-          Object.keys(comps).forEach(function(cn){
-            var list=comps[cn].slice().sort(function(a,b){ return a.date.localeCompare(b.date); });
-            var unpaid=list.filter(function(it){ return !it.paid; });
-            var sisaC=0; unpaid.forEach(function(it){ sisaC+=it.amount; });
-            var next=unpaid[0];
-            html+='<div class="kv"><span class="k">'+esc(cn)+'<br /><span class="small">Cicilan '+fmtRp(list[0].amount)+(next ? ' · berikutnya Ke-'+next.ke+'/'+next.of+' · '+fmtDate(next.date) : ' · sudah lunas')+' · sisa '+unpaid.length+' kali</span></span><span class="v">'+fmtRp(sisaC)+'</span></div>';
-          });
-          html+='</div>';
-          /* Tabel cicilan per bulan */
-          var mine=state.installments.filter(function(it){ return it.debtId===d.id; });
-          var byMonth={};
-          mine.forEach(function(it){ var k=scheduleGroupKey(it.date); (byMonth[k]=byMonth[k]||[]).push(it); });
-          Object.keys(byMonth).sort().forEach(function(k){
-            var rows=byMonth[k].slice().sort(function(a,b){ return a.date.localeCompare(b.date); });
-            var tot=0; rows.forEach(function(r){ tot+=r.amount; });
-            html+='<div class="month-head"><span class="mname">'+esc(monthLabel(k))+'</span><span class="mtotal" style="color:var(--text);">'+fmtRp(tot)+'</span></div>';
-            rows.forEach(function(it){
-              html+='<div class="item" style="margin-bottom:8px;"><div class="rowline"><div><div class="title" style="font-size:15px;">'+esc(it.comp)+'</div><div class="desc">'+fmtDate(it.date)+' · Cicilan Ke-'+it.ke+'/'+it.of+'</div></div><span class="money">'+fmtRp(it.amount)+'</span></div>'+
-                '<div style="margin-top:10px;">'+(it.paid
-                  ? '<span class="badge-lunas">✓ Lunas</span>'
-                  : '<button class="btn btn-green btn-small" data-pay="'+it.id+'">Sudah bayar</button>')+'</div></div>';
+      /* Dua tab saja untuk hutang ke orang (nama diambil dari data di HP,
+         tidak ditanam di file ini); hutang lain tampil terpisah di bawah. */
+      var personDebts=state.debts.filter(isPersonDebt);
+      var otherDebts=state.debts.filter(function(d){ return !isPersonDebt(d); });
+      if(personDebts.length>0){
+        if(!activeDebtTab || !personDebts.some(function(d){ return d.id===activeDebtTab; })){
+          activeDebtTab=personDebts[0].id;
+        }
+        html+='<div class="debt-tabs" role="tablist" aria-label="Tab hutang">';
+        personDebts.forEach(function(d){
+          html+='<button class="debt-tab'+(d.id===activeDebtTab?' active':'')+'" data-debt-tab="'+d.id+'" role="tab" aria-selected="'+(d.id===activeDebtTab)+'">'+esc(debtLabel(d))+'</button>';
+        });
+        html+='</div>';
+        personDebts.forEach(function(d){
+          if(d.id!==activeDebtTab) return;
+          var members=tabMembers(d, personDebts, otherDebts);
+          html+=tabHeaderHtml(d, members);
+          html+=scheduleHtml(members);
+        });
+      } else if(otherDebts.length>0){
+        html+=scheduleHtml(otherDebts);
+      }
+
+      /* Ringkasan di paling bawah daftar hutang, angkanya sama dengan
+         jadwal per bulan: bulan terberat dan bulan sesudahnya. */
+      if(personDebts.length>0){
+        function tabMonthTotals(members){
+          var map={};
+          members.forEach(function(m){
+            state.installments.forEach(function(it){
+              if(it.debtId===m.id && !it.paid){
+                var k=monthKeyOf(it.date);
+                map[k]=(map[k]||0)+it.amount;
+              }
             });
           });
+          return map;
+        }
+        var perTab=personDebts.map(function(d){
+          return { debt:d, totals:tabMonthTotals(tabMembers(d, personDebts, otherDebts)) };
+        });
+        var combined={};
+        perTab.forEach(function(t){
+          Object.keys(t.totals).forEach(function(k){ combined[k]=(combined[k]||0)+t.totals[k]; });
+        });
+        var monthKeys=Object.keys(combined).sort();
+        var peakKey=monthKeys[0];
+        monthKeys.forEach(function(k){ if(combined[k]>combined[peakKey]) peakKey=k; });
+        var nextKey=monthKeys[monthKeys.indexOf(peakKey)+1]||null;
+        html+='<h2>Ringkasan</h2><div class="card summary-card">';
+        perTab.forEach(function(t){
+          html+='<div class="kv"><span class="k">Total '+esc(debtLabel(t.debt))+'<br /><span class="small muted">'+esc(monthLabel(peakKey))+
+            (nextKey ? ' · '+esc(monthLabel(nextKey))+' '+fmtRp(t.totals[nextKey]||0) : '')+
+            '</span></span><span class="v">'+fmtRp(t.totals[peakKey]||0)+'</span></div>';
+        });
+        if(personDebts.length>1){
+          html+='<div class="kv"><span class="k">Total '+personDebts.map(debtLabel).map(esc).join(' + ')+'<br /><span class="small muted">'+esc(monthLabel(peakKey))+
+            (nextKey ? ' · '+esc(monthLabel(nextKey))+' '+fmtRp(combined[nextKey]||0) : '')+
+            '</span></span><span class="v summary-total">'+fmtRp(combined[peakKey]||0)+'</span></div>';
         }
         html+='</div>';
-      });
+      }
 
       /* Form tambah hutang */
       var nowM=todayIso().slice(0,7);
@@ -680,16 +880,15 @@
       '</div>';
 
       el.innerHTML=html;
+      el.querySelectorAll('[data-debt-tab]').forEach(function(b){
+        b.addEventListener('click', function(){
+          activeDebtTab=b.getAttribute('data-debt-tab'); renderHutang();
+        });
+      });
       el.querySelectorAll('[data-perincian]').forEach(function(b){
         b.addEventListener('click', function(){
           var id=b.getAttribute('data-perincian');
           expandedDebts[id]=!expandedDebts[id]; renderHutang();
-        });
-      });
-      el.querySelectorAll('[data-month]').forEach(function(row){
-        row.addEventListener('click', function(){
-          var k=row.getAttribute('data-month');
-          expandedMonths[k]=!expandedMonths[k]; renderHutang();
         });
       });
       el.querySelectorAll('[data-toggle-pay]').forEach(function(b){
@@ -756,7 +955,7 @@
           }
           data.expenses=Array.isArray(data.expenses)?data.expenses:[];
           data.salary=typeof data.salary==='number'?data.salary:4000000;
-          state=data; saveState(); expandedDebts={}; renderAll();
+          state=data; saveState(); expandedDebts={}; activeDebtTab=null; renderAll();
           toast('Data berhasil dipulihkan.');
         }catch(err){ toast('File cadangan tidak bisa dibaca.'); }
         e.target.value='';
