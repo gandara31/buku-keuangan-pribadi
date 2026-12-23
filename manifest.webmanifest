@@ -2,10 +2,10 @@
   "name": "Buku Hutang",
   "short_name": "Buku Hutang",
   "description": "Buku keuangan pribadi dan hutang.",
-  "start_url": ".",
+  "start_url": "./?v=20261223-2",
   "display": "standalone",
-  "background_color": "#0a120d",
-  "theme_color": "#0a120d",
+  "background_color": "#f4f8f5",
+  "theme_color": "#f4f8f5",
   "icons": [
     {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
   ]
