@@ -329,11 +329,18 @@
       if(Array.isArray(data.installments)) data.installments.forEach(function(x){
         if(Number(x.amount)===329000 && String(x.comp||'').indexOf('Yekti')>=0){ x.amount=320000; x.comp=String(x.comp).replace('329rb','320rb'); }
       });
+      /* Indodana Najwa tanggal 10, bukan 28 (koreksi pemilik). */
+      if(Array.isArray(data.installments)) data.installments.forEach(function(x){
+        if(/indodana/i.test(String(x.comp||'')) && /^\d{4}-\d{2}-28$/.test(String(x.date||''))){
+          x.date=String(x.date).slice(0,8)+'10';
+        }
+      });
       if(Array.isArray(data.debts)) data.debts.forEach(function(d){
         if(d.note) d.note=String(d.note)
           .replace(/[^.]*\b(?:Arisan|Motor)\b[^.]*\.?/gi,'')
           .replace(/329rb/g,'320rb').replace(/Rp329\.000/g,'Rp320.000')
           .replace(/Rp1\.730\.000/g,'Rp1.721.000').replace(/Rp3\.960\.000/g,'Rp3.951.000')
+          .replace('Shopee 110rb baru bayar 2 dari 6x, Indodana 427rb baru bayar 1 dari 3x','Shopee 110rb baru bayar 2 dari 6x. Tanggal 10: Indodana 427rb baru bayar 1 dari 3x')
           .replace(/\s{2,}/g,' ').trim();
         /* Total hutang dihitung otomatis dari jadwal cicilannya sendiri,
            jadi angka lama yang basi tidak tampil lagi. */
@@ -351,7 +358,7 @@
        data hutang yang bisa dibaca orang lain. Cara lama (#data=... sangat
        panjang) tetap diterima, tetapi kegagalan TIDAK lagi diam-diam:
        fragment tidak dibersihkan dan pesan kesalahan tampil jelas. */
-    var CURRENT_MIGRATION='2026-12-23-v2';
+    var CURRENT_MIGRATION='2026-12-23-v3';
     function b64urlToBytes(t){
       var b64=String(t).replace(/-/g,'+').replace(/_/g,'/');
       while(b64.length%4) b64+='=';
@@ -947,7 +954,7 @@
         html+='<div class="card"><p class="divider-note" style="margin:0;">Belum ada data hutang di HP ini. Ketuk <b>Pulihkan Data</b> di bawah, lalu pilih file cadangan terbaru.</p></div>';
       }
       var migDone=null; try{ migDone=localStorage.getItem(LS_MIGRATION); }catch(e){}
-      if(migDone!==CURRENT_MIGRATION){
+      if(migDone!==CURRENT_MIGRATION && migDone!=='2026-12-23-v2'){
         html+='<div class="update-banner"><b>Data hutang di HP ini masih data lama.</b><br />'+
           'Tempel kode pembaruan di sini, lalu ketuk tombolnya. Data terbaru langsung terpasang di aplikasi ini.'+
           '<input class="field" type="text" id="updateCodeInput" placeholder="Tempel kode pembaruan di sini" autocomplete="off" />'+
